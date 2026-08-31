@@ -4,6 +4,9 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-online-green.svg)](https://wanglh39.github.io/mini-langchain/)
+
+**[📖 在线文档](https://wanglh39.github.io/mini-langchain/)** — 完整教学文档（18,000+ 行）
 
 ## 项目目标
 
