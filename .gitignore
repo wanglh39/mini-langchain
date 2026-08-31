@@ -1,0 +1,49 @@
+# ── Python ──
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── 虚拟环境 ──
+.venv/
+venv/
+env/
+
+# ── uv ──
+# uv.lock 应当提交（锁定依赖）
+# 但开发期间可按需忽略
+
+# ── 测试与覆盖率 ──
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# ── 环境变量 ──
+.env
+.env.local
+
+# ── IDE ──
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── MkDocs 构建产物 ──
+site/
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+
+# ── FAISS 索引文件 ──
+*.faiss
+*.pkl

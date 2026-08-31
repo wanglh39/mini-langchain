@@ -1,0 +1,34 @@
+name: 部署文档到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: 设置 Python
+        run: uv python install 3.12
+
+      - name: 安装依赖
+        run: uv sync --extra docs
+
+      - name: 构建文档站点
+        run: uv run mkdocs build --strict
+
+      - name: 部署到 GitHub Pages
+        run: uv run mkdocs gh-deploy --force

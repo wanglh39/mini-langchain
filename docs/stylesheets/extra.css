@@ -1,0 +1,33 @@
+/* Mini-LangChain 教学文档自定义样式 */
+
+/* Mermaid 图表居中 */
+.mermaid {
+  text-align: center;
+}
+
+/* 代码块圆角 */
+.md-typeset pre > code {
+  border-radius: 6px;
+}
+
+/* 表格行间距 */
+.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) td {
+  padding: 0.6rem 0.8rem;
+}
+
+/* admonition 圆角 */
+.md-typeset .admonition,
+.md-typeset details {
+  border-radius: 6px;
+}
+
+/* "对比官方" 专用 admonition 颜色 */
+.md-typeset .admonition.comparison,
+.md-typeset details.comparison {
+  border-color: #7e57c2;
+}
+.md-typeset .admonition.comparison > .admonition-title,
+.md-typeset details.comparison > summary {
+  background-color: #ede7f6;
+}
