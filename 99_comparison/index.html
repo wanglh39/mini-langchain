@@ -1,0 +1,4840 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从零复现 LangChain 核心功能，深入理解设计哲学与底层原理">
+      
+      
+      
+        <link rel="canonical" href="https://your-username.github.io/langchain-from-scratch/99_comparison/">
+      
+      
+        <link rel="prev" href="../06_agents/">
+      
+      
+        <link rel="next" href="../reference/mini_langchain/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>第七章 · 对比官方实现 - Mini-LangChain 教学文档</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans+SC:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Noto Sans SC";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="Mini-LangChain 教学文档" class="md-header__button md-logo" aria-label="Mini-LangChain 教学文档" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Mini-LangChain 教学文档
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第七章 · 对比官方实现
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="切换至深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="切换至浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="分享" aria-label="分享" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/your-username/langchain-from-scratch" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    langchain-from-scratch
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../00_overview/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  架构总览
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../01_runnable/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  第一章 · 地基
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../02_prompts/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  第二章 · 模型 I/O
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../03_lcel/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  第三章 · 链式编排
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../04_memory/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  第四章 · 记忆
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../05_rag/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  第五章 · 检索与 RAG
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../06_agents/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  第六章 · 工具与代理
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  第七章 · 对比官方实现
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/mini_langchain/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  API 参考
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Mini-LangChain 教学文档" class="md-nav__button md-logo" aria-label="Mini-LangChain 教学文档" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    Mini-LangChain 教学文档
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/your-username/langchain-from-scratch" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    langchain-from-scratch
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00_overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一章 · 地基
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第一章 · 地基
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_runnable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.1 Runnable 与 LCEL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_callbacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.2 回调系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_output_parser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.3 输出解析器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二章 · 模型 I/O
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第二章 · 模型 I/O
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_prompts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1 提示词模板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_llms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2 LLM 封装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三章 · 链式编排
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第三章 · 链式编排
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_lcel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1 LCEL 详解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_llm_chain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2 LLMChain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第四章 · 记忆
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第五章 · 检索与 RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第六章 · 工具与代理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七章 · 对比官方实现
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七章 · 对比官方实现
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、总体对比
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一、总体对比">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 总体数据
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 设计哲学对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 适合人群
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 代码量分布对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、逐模块对比
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、逐模块对比">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-layer-1-schema-runnable-lcel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Layer 1: Schema (Runnable + LCEL)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-layer-2-prompts-llms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Layer 2: Prompts + LLMs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-layer-3-chains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Layer 3: Chains
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-layer-4-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Layer 4: Memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-layer-5-rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Layer 5: RAG
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-layer-6-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 Layer 6: Tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-layer-7-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 Layer 7: Agents
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、设计取舍总结
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、设计取舍总结">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 保留的（讲清本质）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 裁剪的（生产特性）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 取舍原则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 取舍的量化分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 每个模块的取舍逻辑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、学习路线建议
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、学习路线建议">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 推荐学习路径
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 详细学习步骤
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 学习建议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 不同背景的学习者
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 学习误区
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、从教学版到生产
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、从教学版到生产">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 迁移指南
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 代码对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、API 对照表
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、API 对照表">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Schema 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Prompts 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-llms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 LLMs 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-chains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Chains 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 Memory 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#66-rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.6 RAG 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#67-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.7 Tools 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#68-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.8 Agents 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#69" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.9 命名差异速查
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、常见迁移问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、常见迁移问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-lcel-batch-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 为什么我的 LCEL 链没有 batch / stream？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-retrievalqa-deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 为什么 RetrievalQA 在官方版被 deprecated？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-agentexecutor-deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 为什么 AgentExecutor 在官方版被 deprecated？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#74-fakellm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 教学版的 FakeLLM 和官方版的一样吗？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#75-inmemoryvectorstore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 教学版的 InMemoryVectorStore 和官方版的一样吗？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#76-str-str-pydantic-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.6 如何处理 str → str 到 Pydantic schema 的迁移？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#77-langsmith" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.7 教学版没有 LangSmith 集成，怎么监控？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#78-format_documents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.8 教学版的 format_documents 在官方版叫什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#79-documenttext-vs-documentpage_content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.9 教学版 Document.text vs 官方版 Document.page_content
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#710-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.10 教学版的 Memory 怎么迁移到官方版？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#711-fakellm-responses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.11 如何处理 FakeLLM 的 responses 列表模式？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#712-stroutputparser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.12 教学版没有 StrOutputParser，怎么处理？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、延伸思考
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、延伸思考">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 教学版的价值
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 官方版的演进方向
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 教学版如何跟进？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 面试题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#85" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.5 练习题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#86" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.6 深度思考：教学版的边界在哪？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#87" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.7 教学版与官方版的协同
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、总结
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="九、总结">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 核心结论
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 何时用哪个
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 学习建议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#94" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 完整学习闭环
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#95" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5 检查清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API 参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/mini_langchain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mini_langchain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、总体对比
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一、总体对比">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 总体数据
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 设计哲学对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 适合人群
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 代码量分布对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、逐模块对比
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、逐模块对比">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-layer-1-schema-runnable-lcel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Layer 1: Schema (Runnable + LCEL)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-layer-2-prompts-llms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Layer 2: Prompts + LLMs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-layer-3-chains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Layer 3: Chains
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-layer-4-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Layer 4: Memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-layer-5-rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Layer 5: RAG
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-layer-6-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 Layer 6: Tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-layer-7-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 Layer 7: Agents
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、设计取舍总结
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、设计取舍总结">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 保留的（讲清本质）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 裁剪的（生产特性）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 取舍原则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 取舍的量化分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 每个模块的取舍逻辑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、学习路线建议
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、学习路线建议">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 推荐学习路径
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 详细学习步骤
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 学习建议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 不同背景的学习者
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 学习误区
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、从教学版到生产
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、从教学版到生产">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 迁移指南
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 代码对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、API 对照表
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、API 对照表">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Schema 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Prompts 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-llms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 LLMs 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-chains" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Chains 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 Memory 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#66-rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.6 RAG 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#67-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.7 Tools 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#68-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.8 Agents 层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#69" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.9 命名差异速查
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、常见迁移问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、常见迁移问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-lcel-batch-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 为什么我的 LCEL 链没有 batch / stream？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-retrievalqa-deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 为什么 RetrievalQA 在官方版被 deprecated？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-agentexecutor-deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 为什么 AgentExecutor 在官方版被 deprecated？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#74-fakellm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 教学版的 FakeLLM 和官方版的一样吗？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#75-inmemoryvectorstore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 教学版的 InMemoryVectorStore 和官方版的一样吗？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#76-str-str-pydantic-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.6 如何处理 str → str 到 Pydantic schema 的迁移？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#77-langsmith" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.7 教学版没有 LangSmith 集成，怎么监控？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#78-format_documents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.8 教学版的 format_documents 在官方版叫什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#79-documenttext-vs-documentpage_content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.9 教学版 Document.text vs 官方版 Document.page_content
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#710-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.10 教学版的 Memory 怎么迁移到官方版？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#711-fakellm-responses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.11 如何处理 FakeLLM 的 responses 列表模式？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#712-stroutputparser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.12 教学版没有 StrOutputParser，怎么处理？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、延伸思考
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、延伸思考">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 教学版的价值
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 官方版的演进方向
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 教学版如何跟进？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 面试题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#85" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.5 练习题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#86" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.6 深度思考：教学版的边界在哪？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#87" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.7 教学版与官方版的协同
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、总结
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="九、总结">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 核心结论
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 何时用哪个
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 学习建议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#94" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 完整学习闭环
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#95" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5 检查清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">对比官方实现<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>逐模块对比 Mini-LangChain 与官方 LangChain 的差异、取舍与教学价值。</p>
+</blockquote>
+<hr />
+<h2 id="_2">一、总体对比<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>Mini-LangChain 是为**理解原理**而生的教学项目，官方 LangChain 是为**生产使用**而生的工程项目。两者目标不同，导致代码量、依赖、测试规模差异巨大。</p>
+<h3 id="11">1.1 总体数据<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Mini-LangChain</th>
+<th>官方 LangChain</th>
+<th>比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码量</td>
+<td>~1000 行</td>
+<td>~50000+ 行</td>
+<td>1:50</td>
+</tr>
+<tr>
+<td>模块数</td>
+<td>7 层</td>
+<td>10+ 层</td>
+<td>1:1.5</td>
+</tr>
+<tr>
+<td>依赖</td>
+<td>numpy + pydantic</td>
+<td>50+ 依赖</td>
+<td>1:25</td>
+</tr>
+<tr>
+<td>测试</td>
+<td>232 个</td>
+<td>3000+ 个</td>
+<td>1:13</td>
+</tr>
+<tr>
+<td>文档</td>
+<td>7 章 + 对比</td>
+<td>数百页</td>
+<td>1:50</td>
+</tr>
+<tr>
+<td>目标</td>
+<td>理解原理</td>
+<td>生产使用</td>
+<td>-</td>
+</tr>
+<tr>
+<td>学习曲线</td>
+<td>1-2 天</td>
+<td>1-2 周</td>
+<td>1:7</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12">1.2 设计哲学对比<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Mini-LangChain</th>
+<th>官方 LangChain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心目标</td>
+<td>讲清每个设计决策</td>
+<td>覆盖所有生产场景</td>
+</tr>
+<tr>
+<td>代码风格</td>
+<td>极简，每行有教学意义</td>
+<td>工程化，含完整错误处理</td>
+</tr>
+<tr>
+<td>依赖策略</td>
+<td>零依赖（除 numpy/pydantic）</td>
+<td>丰富集成（按需安装）</td>
+</tr>
+<tr>
+<td>API 稳定性</td>
+<td>不保证向后兼容</td>
+<td>SemVer + deprecation policy</td>
+</tr>
+<tr>
+<td>测试覆盖</td>
+<td>核心路径 100%</td>
+<td>整体 90%+</td>
+</tr>
+<tr>
+<td>文档风格</td>
+<td>源码即文档</td>
+<td>独立文档站 + 示例库</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13">1.3 适合人群<a class="headerlink" href="#13" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>人群</th>
+<th>推荐版本</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初学者</td>
+<td>Mini</td>
+<td>理解原理，不被细节淹没</td>
+</tr>
+<tr>
+<td>源码阅读者</td>
+<td>Mini</td>
+<td>1000 行可通读，50000 行难</td>
+</tr>
+<tr>
+<td>教学场景</td>
+<td>Mini</td>
+<td>课堂演示，学生可改源码</td>
+</tr>
+<tr>
+<td>原型开发</td>
+<td>官方</td>
+<td>快速搭建，功能齐全</td>
+</tr>
+<tr>
+<td>生产部署</td>
+<td>官方</td>
+<td>稳定、性能、生态</td>
+</tr>
+<tr>
+<td>二次开发</td>
+<td>两者结合</td>
+<td>先学 Mini 理原理，再用官方做生产</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14">1.4 代码量分布对比<a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>pie title 教学版代码量分布
+    "Schema/Runnable" : 150
+    "Prompts/LLMs" : 200
+    "Chains" : 150
+    "Memory" : 100
+    "RAG" : 300
+    "Tools/Agents" : 250</code></pre>
+<pre class="mermaid"><code>pie title 官方版代码量分布（估算）
+    "Schema/Runnable" : 2000
+    "Prompts/LLMs" : 3800
+    "Chains" : 2000
+    "Memory" : 1500
+    "RAG" : 10000
+    "Tools/Agents" : 5000
+    "集成/工具" : 25000
+    "测试/文档" : 5000</code></pre>
+<p><strong>洞察</strong>：教学版代码均匀分布在 6 个模块，官方版大量代码集中在"集成/工具"（各种第三方服务适配）和"RAG"（各种向量库/嵌入模型适配）。这正是教学版"讲核心不讲集成"的体现。</p>
+<hr />
+<h2 id="_3">二、逐模块对比<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h3 id="21-layer-1-schema-runnable-lcel">2.1 Layer 1: Schema (Runnable + LCEL)<a class="headerlink" href="#21-layer-1-schema-runnable-lcel" title="Permanent link">&para;</a></h3>
+<p>这是整个 LangChain 的基石——所有组件的统一接口。</p>
+<h4 id="_4">详细对比表<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>教学版</th>
+<th>官方版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>invoke</code> / <code>ainvoke</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>batch</code> / <code>stream</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>|</code> 管道运算符</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>RunnableSequence</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>展平优化</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>RunnablePassthrough</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>RunnablePassthrough.assign</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>RunnableLambda</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>with_fallbacks</code> / <code>with_retry</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>with_config</code> / <code>bind</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>类型安全 (Generic)</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>RunnableConfig</code></td>
+<td>✅ 基础</td>
+<td>✅ 完整（回调、标签、元数据）</td>
+</tr>
+</tbody>
+</table>
+<h4 id="runnable">教学版 Runnable 核心结构<a class="headerlink" href="#runnable" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Runnable</span><span class="p">(</span><span class="n">Generic</span><span class="p">[</span><span class="n">Input</span><span class="p">,</span> <span class="n">Output</span><span class="p">]):</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="sd">"""所有组件的统一接口。"""</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">input</span><span class="p">:</span> <span class="n">Input</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Output</span><span class="p">:</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ainvoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">input</span><span class="p">:</span> <span class="n">Input</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Output</span><span class="p">:</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="k">return</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">invoke</span><span class="p">,</span> <span class="nb">input</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__or__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="k">return</span> <span class="n">RunnableSequence</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+</span></code></pre></div>
+<h4 id="runnable_1">官方版 Runnable 多出的能力<a class="headerlink" href="#runnable_1" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1. batch：批量并行调用</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">results</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">batch</span><span class="p">([</span><span class="n">input1</span><span class="p">,</span> <span class="n">input2</span><span class="p">,</span> <span class="n">input3</span><span class="p">])</span>  <span class="c1"># 并行处理</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># 2. stream：流式输出</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chain</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="nb">input</span><span class="p">):</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>  <span class="c1"># token by token</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># 3. with_fallbacks：备选 Runnable</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">robust_chain</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">with_fallbacks</span><span class="p">([</span><span class="n">backup_chain</span><span class="p">])</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># 4. with_retry：自动重试</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">reliable_chain</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">with_retry</span><span class="p">(</span><span class="n">stop_after_attempt</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># 5. assign：在 Passthrough 上附加字段</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">enriched</span> <span class="o">=</span> <span class="n">RunnablePassthrough</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">compute</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</span></code></pre></div>
+<p><strong>教学价值</strong>：<code>|</code> 运算符 + RunnableSequence 展平 = LCEL 的全部核心。理解了这两点就理解了 LCEL。</p>
+<p><strong>官方多出的</strong>：</p>
+<ul>
+<li><code>batch</code>：批量并行调用</li>
+<li><code>stream</code>：流式输出（token by token）</li>
+<li><code>with_fallbacks</code>：备选 Runnable，主失败时自动切换</li>
+<li><code>with_retry</code>：自动重试</li>
+<li><code>assign</code>：在 Passthrough 上附加字段</li>
+</ul>
+<p>这些是**生产特性**，不影响对核心抽象的理解。</p>
+<h4 id="batchstream">为什么教学版不实现 batch/stream？<a class="headerlink" href="#batchstream" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>增加复杂度</strong>：batch 需并发控制，stream 需生成器协议</li>
+<li><strong>偏离教学目标</strong>：教学目标是讲清"统一接口 + 组合"，而非"并发/流式"</li>
+<li><strong>可由官方版补充</strong>：理解了 invoke，看官方 batch/stream 实现就懂了</li>
+</ol>
+<h3 id="22-layer-2-prompts-llms">2.2 Layer 2: Prompts + LLMs<a class="headerlink" href="#22-layer-2-prompts-llms" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>教学版</th>
+<th>官方版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PromptTemplate</code></td>
+<td><code>str.format</code></td>
+<td>jinja2 可选</td>
+</tr>
+<tr>
+<td><code>ChatPromptTemplate</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>MessagesPlaceholder</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>FakeLLM</code></td>
+<td>echo/list/func</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>BaseLLM</code> 模板方法</td>
+<td>✅ <code>_generate</code></td>
+<td>✅ <code>_generate</code> + <code>_agenerate</code></td>
+</tr>
+<tr>
+<td><code>ChatOpenAI</code></td>
+<td>基础</td>
+<td>完整 + 流式 + 工具调用 + 视觉</td>
+</tr>
+<tr>
+<td><code>ChatAnthropic</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>ChatOllama</code> (本地)</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>流式生成</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>工具调用</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>批量请求</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Token 计数</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>速率限制</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>教学价值</strong>：<code>BaseLLM.invoke</code> → <code>_generate</code> 的模板方法模式是核心。<code>FakeLLM</code> 的三种模式（echo/list/func）足以测试所有场景。</p>
+<p><strong>官方多出的</strong>：</p>
+<ul>
+<li>多模型集成（Anthropic、Google、Mistral、Ollama...）</li>
+<li>流式生成（token by token）</li>
+<li>原生工具调用（Function Calling）</li>
+<li>视觉模型（图片输入）</li>
+</ul>
+<h3 id="23-layer-3-chains">2.3 Layer 3: Chains<a class="headerlink" href="#23-layer-3-chains" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>教学版</th>
+<th>官方版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LLMChain</code></td>
+<td>LCEL 语法糖</td>
+<td>deprecated</td>
+</tr>
+<tr>
+<td><code>SequentialChain</code></td>
+<td>✅</td>
+<td>deprecated</td>
+</tr>
+<tr>
+<td><code>RouterChain</code></td>
+<td>✅</td>
+<td>deprecated</td>
+</tr>
+<tr>
+<td><code>TransformChain</code></td>
+<td>❌</td>
+<td>deprecated</td>
+</tr>
+<tr>
+<td>LCEL 管道</td>
+<td>✅ 推荐</td>
+<td>✅ 推荐</td>
+</tr>
+<tr>
+<td><code>RunnableWithMessageHistory</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键洞察</strong>：官方已将所有专门 Chain 子类 deprecated，推荐 LCEL。教学版保留了旧类以展示演进历史——理解"为什么 deprecated"比"怎么用"更有价值。</p>
+<p><strong>演进逻辑</strong>：</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>v0.1: LLMChain (专门类)
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  ↓ 发现组合需求
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>v0.2: SequentialChain, RouterChain (更多专门类)
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  ↓ 类爆炸，难以维护
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>v0.3: LCEL (统一抽象，组合代替继承)
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  ↓ 所有专门类 deprecated
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>v0.4: LangGraph (图结构，更通用)
+</span></code></pre></div>
+<h3 id="24-layer-4-memory">2.4 Layer 4: Memory<a class="headerlink" href="#24-layer-4-memory" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>教学版</th>
+<th>官方版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ConversationBufferMemory</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>ConversationBufferWindowMemory</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>ConversationSummaryMemory</code></td>
+<td>✅</td>
+<td>✅ + LLM 摘要 + token 限制</td>
+</tr>
+<tr>
+<td><code>ConversationSummaryBufferMemory</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>VectorStoreRetrieverMemory</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>持久化</td>
+<td>❌</td>
+<td>Redis, SQL, Postgres, MongoDB...</td>
+</tr>
+<tr>
+<td>自动 token 截断</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>与 Runnable 集成</td>
+<td>❌</td>
+<td>✅ <code>RunnableWithMessageHistory</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>教学价值</strong>：三种 Memory 策略对比（Buffer / Window / Summary）讲清了"无限/有限/压缩"三种思路。</p>
+<p><strong>官方多出的</strong>：</p>
+<ul>
+<li>混合策略（Summary + Buffer）</li>
+<li>向量检索 Memory（长期记忆）</li>
+<li>持久化后端</li>
+<li>与 Runnable 自动集成</li>
+</ul>
+<h3 id="25-layer-5-rag">2.5 Layer 5: RAG<a class="headerlink" href="#25-layer-5-rag" title="Permanent link">&para;</a></h3>
+<h4 id="_5">详细对比表<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>教学版</th>
+<th>官方版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Embeddings</code></td>
+<td>Fake (SHA256)</td>
+<td>30+ 种</td>
+</tr>
+<tr>
+<td><code>VectorStore</code></td>
+<td>InMemory (numpy)</td>
+<td>50+ 种</td>
+</tr>
+<tr>
+<td><code>TextSplitter</code></td>
+<td>2 种</td>
+<td>20+ 种</td>
+</tr>
+<tr>
+<td><code>Loader</code></td>
+<td>TextLoader</td>
+<td>80+ 种</td>
+</tr>
+<tr>
+<td><code>RetrievalQA</code></td>
+<td>✅</td>
+<td>deprecated → LCEL</td>
+</tr>
+<tr>
+<td><code>as_retriever</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>重排序</td>
+<td>❌</td>
+<td>Cross-Encoder, Cohere Rerank</td>
+</tr>
+<tr>
+<td>多查询</td>
+<td>❌</td>
+<td>MultiQueryRetriever, RAGFusion</td>
+</tr>
+<tr>
+<td>自查询</td>
+<td>❌</td>
+<td>SelfQueryRetriever</td>
+</tr>
+<tr>
+<td>时间加权</td>
+<td>❌</td>
+<td>TimeWeightedVectorStoreRetriever</td>
+</tr>
+<tr>
+<td>文档压缩</td>
+<td>❌</td>
+<td>LLMChainExtractor, EmbeddingsFilter</td>
+</tr>
+<tr>
+<td>Parent-Document</td>
+<td>❌</td>
+<td>ParentDocumentRetriever</td>
+</tr>
+<tr>
+<td>异步</td>
+<td>基础</td>
+<td>完整</td>
+</tr>
+</tbody>
+</table>
+<h4 id="rag">教学版 RAG 组件清单<a class="headerlink" href="#rag" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 嵌入</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">FakeEmbeddings</span><span class="p">(</span><span class="n">Embeddings</span><span class="p">):</span>  <span class="c1"># SHA256 哈希</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">OpenAIEmbeddings</span><span class="p">(</span><span class="n">Embeddings</span><span class="p">):</span>  <span class="c1"># 可选真实</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># 向量库</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">class</span><span class="w"> </span><span class="nc">InMemoryVectorStore</span><span class="p">(</span><span class="n">VectorStore</span><span class="p">):</span>  <span class="c1"># numpy 线性扫描</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># 切分器</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">CharacterTextSplitter</span><span class="p">(</span><span class="n">TextSplitter</span><span class="p">):</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">class</span><span class="w"> </span><span class="nc">RecursiveCharacterTextSplitter</span><span class="p">(</span><span class="n">TextSplitter</span><span class="p">):</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># 加载器</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">TextLoader</span><span class="p">(</span><span class="n">BaseLoader</span><span class="p">):</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">class</span><span class="w"> </span><span class="nc">TextSplitterLoader</span><span class="p">(</span><span class="n">BaseLoader</span><span class="p">):</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1"># RAG 链</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="k">class</span><span class="w"> </span><span class="nc">RetrievalQA</span><span class="p">(</span><span class="n">Runnable</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]):</span>
+</span></code></pre></div>
+<h4 id="rag_1">官方版 RAG 组件清单（部分）<a class="headerlink" href="#rag_1" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 嵌入（30+ 种）</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAIEmbeddings</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_huggingface</span><span class="w"> </span><span class="kn">import</span> <span class="n">HuggingFaceEmbeddings</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_cohere</span><span class="w"> </span><span class="kn">import</span> <span class="n">CohereEmbeddings</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_mistralai</span><span class="w"> </span><span class="kn">import</span> <span class="n">MistralAIEmbeddings</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># 向量库（50+ 种）</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.vectorstores</span><span class="w"> </span><span class="kn">import</span> <span class="n">FAISS</span><span class="p">,</span> <span class="n">Chroma</span><span class="p">,</span> <span class="n">Pinecone</span><span class="p">,</span> <span class="n">Weaviate</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_postgres</span><span class="w"> </span><span class="kn">import</span> <span class="n">PGVector</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># 切分器（20+ 种）</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_text_splitters</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="n">RecursiveCharacterTextSplitter</span><span class="p">,</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="n">MarkdownHeaderTextSplitter</span><span class="p">,</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="n">PythonCodeTextSplitter</span><span class="p">,</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="n">HTMLHeaderTextSplitter</span><span class="p">,</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="n">TokenTextSplitter</span><span class="p">,</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="n">SemanticChunker</span><span class="p">,</span>  <span class="c1"># 语义切分</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="p">)</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="c1"># 加载器（80+ 种）</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.document_loaders</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="n">TextLoader</span><span class="p">,</span> <span class="n">PyPDFLoader</span><span class="p">,</span> <span class="n">HTMLLoader</span><span class="p">,</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>    <span class="n">NotionDirectoryLoader</span><span class="p">,</span> <span class="n">GitHubIssuesLoader</span><span class="p">,</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    <span class="n">S3FileLoader</span><span class="p">,</span> <span class="n">ConfluenceLoader</span><span class="p">,</span>
+</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="p">)</span>
+</span><span id="__span-4-27"><a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>
+</span><span id="__span-4-28"><a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="c1"># 高级检索器</span>
+</span><span id="__span-4-29"><a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.retrievers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="__span-4-30"><a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>    <span class="n">MultiQueryRetriever</span><span class="p">,</span>       <span class="c1"># 多查询</span>
+</span><span id="__span-4-31"><a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a>    <span class="n">SelfQueryRetriever</span><span class="p">,</span>        <span class="c1"># 自查询（结构化过滤）</span>
+</span><span id="__span-4-32"><a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a>    <span class="n">ContextualCompressionRetriever</span><span class="p">,</span>  <span class="c1"># 压缩</span>
+</span><span id="__span-4-33"><a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a>    <span class="n">TimeWeightedVectorStoreRetriever</span><span class="p">,</span>  <span class="c1"># 时间加权</span>
+</span><span id="__span-4-34"><a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a>    <span class="n">ParentDocumentRetriever</span><span class="p">,</span>   <span class="c1"># 父文档检索</span>
+</span><span id="__span-4-35"><a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="p">)</span>
+</span><span id="__span-4-36"><a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_cohere</span><span class="w"> </span><span class="kn">import</span> <span class="n">CohereRerank</span>  <span class="c1"># 重排序</span>
+</span></code></pre></div>
+<p><strong>教学价值</strong>：5 个类（Embeddings / VectorStore / TextSplitter / Loader / RetrievalQA）讲清 RAG 骨架。</p>
+<p><strong>官方多出的</strong>：</p>
+<ul>
+<li>真实嵌入模型（OpenAI, HuggingFace, Cohere...）</li>
+<li>真实向量库（FAISS, Chroma, Pinecone, Weaviate...）</li>
+<li>高级检索策略（多查询、自查询、时间加权、Parent-Document）</li>
+<li>重排序和压缩</li>
+</ul>
+<h3 id="26-layer-6-tools">2.6 Layer 6: Tools<a class="headerlink" href="#26-layer-6-tools" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>教学版</th>
+<th>官方版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BaseTool</code></td>
+<td><code>str → str</code></td>
+<td>Pydantic schema</td>
+</tr>
+<tr>
+<td><code>Tool</code> (从函数)</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>Calculator</code></td>
+<td>✅</td>
+<td>✅ (langchain-experimental)</td>
+</tr>
+<tr>
+<td><code>FakeSearch</code></td>
+<td>✅</td>
+<td>✅ (mock)</td>
+</tr>
+<tr>
+<td>内置工具集</td>
+<td>2 个</td>
+<td>50+ 个 (Shell, Python, SQL, Requests, Gmail...)</td>
+</tr>
+<tr>
+<td>异步工具</td>
+<td>基础</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>工具错误处理</td>
+<td>基础</td>
+<td>完整 (handle_tool_error)</td>
+</tr>
+<tr>
+<td>人工审批</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>流式工具</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>教学价值</strong>：<code>str → str</code> 的统一接口讲清"工具 = LLM 与外部世界的接口"。</p>
+<p><strong>官方多出的</strong>：</p>
+<ul>
+<li>结构化参数（Pydantic schema）</li>
+<li>丰富的内置工具（Shell, Python REPL, SQL, Requests...）</li>
+<li>完整错误处理和人工审批</li>
+</ul>
+<h3 id="27-layer-7-agents">2.7 Layer 7: Agents<a class="headerlink" href="#27-layer-7-agents" title="Permanent link">&para;</a></h3>
+<h4 id="_6">详细对比表<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>教学版</th>
+<th>官方版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReActAgent</code></td>
+<td>✅</td>
+<td>deprecated → LangGraph</td>
+</tr>
+<tr>
+<td><code>AgentExecutor</code></td>
+<td>✅</td>
+<td>deprecated → LangGraph</td>
+</tr>
+<tr>
+<td><code>AgentAction</code></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>输出解析</td>
+<td>正则</td>
+<td>Pydantic, JSON, XML...</td>
+</tr>
+<tr>
+<td>Agent 类型</td>
+<td>ReAct</td>
+<td>ReAct, Structured, OpenAI Functions, Plan-and-Execute...</td>
+</tr>
+<tr>
+<td><code>create_openai_tools_agent</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>create_structured_chat_agent</code></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>LangGraph</td>
+<td>❌</td>
+<td>✅ (未来方向)</td>
+</tr>
+<tr>
+<td>多 Agent</td>
+<td>❌</td>
+<td>✅ (LangGraph)</td>
+</tr>
+<tr>
+<td>流式 Thought</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h4 id="agent">教学版 Agent 实现<a class="headerlink" href="#agent" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># 决策者</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">ReActAgent</span><span class="p">:</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">build_prompt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">question</span><span class="p">,</span> <span class="n">scratchpad</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span> <span class="o">...</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">parse_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AgentAction</span><span class="p">:</span> <span class="o">...</span>  <span class="c1"># 正则解析</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># 执行者</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">class</span><span class="w"> </span><span class="nc">AgentExecutor</span><span class="p">(</span><span class="n">Runnable</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]):</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">input</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_iterations</span><span class="p">):</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>            <span class="n">prompt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent</span><span class="o">.</span><span class="n">build_prompt</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>            <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>            <span class="n">action</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">agent</span><span class="o">.</span><span class="n">parse_output</span><span class="p">(</span><span class="n">output</span><span class="p">)</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>            <span class="k">if</span> <span class="n">action</span><span class="o">.</span><span class="n">final_answer</span><span class="p">:</span> <span class="k">return</span> <span class="n">action</span><span class="o">.</span><span class="n">final_answer</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>            <span class="c1"># 执行工具，拼接 Observation，继续</span>
+</span></code></pre></div>
+<h4 id="agent_1">官方版 Agent 演进<a class="headerlink" href="#agent_1" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># v0.1: ReAct + AgentExecutor（已 deprecated）</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">AgentExecutor</span><span class="p">,</span> <span class="n">create_react_agent</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">agent_executor</span> <span class="o">=</span> <span class="n">AgentExecutor</span><span class="p">(</span><span class="n">agent</span><span class="o">=</span><span class="n">create_react_agent</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">tools</span><span class="p">))</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># v0.2: OpenAI Tools Agent（已 deprecated）</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_openai_tools_agent</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># v0.3: LangGraph（推荐，未来方向）</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.prebuilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_react_agent</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">create_react_agent</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">tools</span><span class="p">)</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">result</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"messages"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"user"</span><span class="p">,</span> <span class="s2">"问题"</span><span class="p">)]})</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="c1"># v0.4: 自定义 LangGraph（最灵活）</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">StateGraph</span><span class="p">,</span> <span class="n">END</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">graph</span> <span class="o">=</span> <span class="n">StateGraph</span><span class="p">(</span><span class="n">AgentState</span><span class="p">)</span>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="s2">"agent"</span><span class="p">,</span> <span class="n">call_model</span><span class="p">)</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="s2">"tools"</span><span class="p">,</span> <span class="n">call_tools</span><span class="p">)</span>
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">"agent"</span><span class="p">,</span> <span class="s2">"tools"</span><span class="p">)</span>
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="n">graph</span><span class="o">.</span><span class="n">add_conditional_edges</span><span class="p">(</span><span class="s2">"tools"</span><span class="p">,</span> <span class="n">should_continue</span><span class="p">)</span>
+</span></code></pre></div>
+<p><strong>教学价值</strong>：ReAct 的 Thought-Action-Observation 循环 + Agent/Executor 分离 = Agent 的核心抽象。</p>
+<p><strong>官方多出的</strong>：</p>
+<ul>
+<li>多种 Agent 类型</li>
+<li>LangGraph 图结构</li>
+<li>多 Agent 协作</li>
+<li>流式 Thought 输出</li>
+</ul>
+<hr />
+<h2 id="_7">三、设计取舍总结<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 保留的（讲清本质）<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<ul>
+<li>✅ <strong>Runnable 抽象 + LCEL 管道</strong>：所有组件的统一接口</li>
+<li>✅ <strong>模板方法模式</strong>（<code>BaseLLM.invoke</code> → <code>_generate</code>）：子类简化 + 扩展点</li>
+<li>✅ <strong>Agent/Executor 分离</strong>：决策与执行解耦</li>
+<li>✅ <strong>三种 Memory 策略对比</strong>：无限/有限/压缩</li>
+<li>✅ <strong>RAG 三步流程</strong>：检索 + 组装 + 生成</li>
+<li>✅ <strong>ReAct 推理-行动循环</strong>：Thought + Action + Observation</li>
+<li>✅ <strong>Document 数据类</strong>：text + metadata 统一结构</li>
+<li>✅ <strong>as_retriever 模式</strong>：类 → 函数的依赖倒置</li>
+<li>✅ <strong>递归切分思想</strong>：多分隔符降级策略</li>
+<li>✅ <strong>FakeLLM/FakeEmbeddings</strong>：零依赖可复现</li>
+</ul>
+<h3 id="32">3.2 裁剪的（生产特性）<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<ul>
+<li>❌ <strong>batch / stream / transform</strong>：批量、流式、转换</li>
+<li>❌ <strong>重试 / fallback / 超时</strong>：容错机制</li>
+<li>❌ <strong>异步原生</strong>：仅 <code>to_thread</code> 包装</li>
+<li>❌ <strong>持久化 / 分布式</strong>：无存储后端</li>
+<li>❌ <strong>LangSmith 集成</strong>：无监控</li>
+<li>❌ <strong>流式生成</strong>：无 token by token 输出</li>
+<li>❌ <strong>结构化工具参数</strong>：仅 <code>str → str</code></li>
+<li>❌ <strong>Function Calling</strong>：仅 ReAct</li>
+<li>❌ <strong>多模型集成</strong>：仅 Fake + 基础 OpenAI</li>
+<li>❌ <strong>真实向量库</strong>：仅 InMemory</li>
+<li>❌ <strong>重排序 / 压缩</strong>：无高级 RAG 优化</li>
+<li>❌ <strong>LangGraph</strong>：无图结构</li>
+<li>❌ <strong>回调系统</strong>：无完整回调链</li>
+</ul>
+<h3 id="33">3.3 取舍原则<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<p>教学版的取舍遵循三个原则：</p>
+<ol>
+<li><strong>讲清抽象，不讲实现细节</strong>：保留接口和核心算法，裁剪工程优化</li>
+<li><strong>零依赖可运行</strong>：所有示例用 FakeLLM + FakeEmbeddings，无需 API Key</li>
+<li><strong>架构对齐官方</strong>：类层次和接口与官方一致，便于迁移</li>
+</ol>
+<h3 id="34">3.4 取舍的量化分析<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>教学版代码量</th>
+<th>官方版对应代码量</th>
+<th>保留比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runnable + LCEL</td>
+<td>~150 行</td>
+<td>~2000 行</td>
+<td>7.5%</td>
+</tr>
+<tr>
+<td>Prompts</td>
+<td>~80 行</td>
+<td>~800 行</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>LLMs</td>
+<td>~120 行</td>
+<td>~3000 行</td>
+<td>4%</td>
+</tr>
+<tr>
+<td>Chains</td>
+<td>~150 行</td>
+<td>~2000 行</td>
+<td>7.5%</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>~100 行</td>
+<td>~1500 行</td>
+<td>6.7%</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>~300 行</td>
+<td>~10000 行</td>
+<td>3%</td>
+</tr>
+<tr>
+<td>Tools + Agents</td>
+<td>~250 行</td>
+<td>~5000 行</td>
+<td>5%</td>
+</tr>
+<tr>
+<td><strong>总计</strong></td>
+<td><strong>~1150 行</strong></td>
+<td><strong>~24000 行</strong></td>
+<td><strong>~4.8%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>洞察</strong>：教学版用不到 5% 的代码量，覆盖了 100% 的核心抽象。这正是"讲清本质"的体现——核心抽象是精炼的，工程实现是膨胀的。</p>
+<h3 id="35">3.5 每个模块的取舍逻辑<a class="headerlink" href="#35" title="Permanent link">&para;</a></h3>
+<h4 id="runnable_2">Runnable 的取舍<a class="headerlink" href="#runnable_2" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>保留</strong>：<code>invoke</code> / <code>ainvoke</code> / <code>__or__</code> / <code>RunnableSequence</code></li>
+<li><strong>裁剪</strong>：<code>batch</code> / <code>stream</code> / <code>with_fallbacks</code> / <code>with_retry</code></li>
+<li><strong>逻辑</strong>：<code>invoke</code> + <code>|</code> 是 LCEL 的全部核心，其余是生产特性</li>
+</ul>
+<h4 id="llms">LLMs 的取舍<a class="headerlink" href="#llms" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>保留</strong>：<code>BaseLLM</code> 模板方法、<code>FakeLLM</code> 三种模式、基础 <code>ChatOpenAI</code></li>
+<li><strong>裁剪</strong>：多模型集成、流式、工具调用、视觉</li>
+<li><strong>逻辑</strong>：模板方法讲清"如何扩展 LLM"，FakeLLM 讲清"如何测试"</li>
+</ul>
+<h4 id="memory">Memory 的取舍<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>保留</strong>：Buffer / Window / Summary 三种策略</li>
+<li><strong>裁剪</strong>：混合策略、向量检索 Memory、持久化</li>
+<li><strong>逻辑</strong>：三种策略对比讲清"无限/有限/压缩"取舍</li>
+</ul>
+<h4 id="rag_2">RAG 的取舍<a class="headerlink" href="#rag_2" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>保留</strong>：5 个核心类 + 三步流程</li>
+<li><strong>裁剪</strong>：真实嵌入/向量库、重排序、多查询、压缩</li>
+<li><strong>逻辑</strong>：5 个类讲清 RAG 骨架，真实集成是工程问题</li>
+</ul>
+<h4 id="agents">Agents 的取舍<a class="headerlink" href="#agents" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>保留</strong>：ReAct 循环 + Agent/Executor 分离</li>
+<li><strong>裁剪</strong>：多 Agent 类型、LangGraph、结构化工具</li>
+<li><strong>逻辑</strong>：ReAct 是最经典的 Agent 范式，分离是核心架构</li>
+</ul>
+<hr />
+<h2 id="_8">四、学习路线建议<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 推荐学习路径<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>graph LR
+    A[01 Runnable] --&gt; B[02 Prompts]
+    B --&gt; C[02 LLMs]
+    C --&gt; D[03 LCEL]
+    D --&gt; E[03 LLMChain]
+    E --&gt; F[04 Memory]
+    F --&gt; G[05 RAG]
+    G --&gt; H[06 Agents]
+    H --&gt; I[99 对比]
+
+    style A fill:#e1f5fe
+    style I fill:#c8e6c9
+    style G fill:#fff3e0
+    style H fill:#fff3e0</code></pre>
+<h3 id="42">4.2 详细学习步骤<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<h4 id="1-2">第一阶段：理解基石（1-2 小时）<a class="headerlink" href="#1-2" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>先理解 Runnable</strong>：所有组件的统一接口</li>
+<li>读 <code>01_runnable.md</code></li>
+<li>理解 <code>invoke</code> / <code>ainvoke</code> 的统一抽象</li>
+<li>
+<p>理解 Generic 类型参数的意义</p>
+</li>
+<li>
+<p><strong>再理解 LCEL</strong>：<code>|</code> 管道是核心编排方式</p>
+</li>
+<li>读 <code>03_lcel.md</code></li>
+<li>理解 <code>RunnableSequence</code> 的展平优化</li>
+<li>理解"组合代替继承"的设计思想</li>
+</ol>
+<h4 id="2-3">第二阶段：理解组件（2-3 小时）<a class="headerlink" href="#2-3" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>Prompt + LLM</strong>：输入和输出</li>
+<li>读 <code>02_prompts.md</code> 和 <code>02_llms.md</code></li>
+<li>理解 <code>PromptTemplate</code> 的模板替换</li>
+<li>
+<p>理解 <code>BaseLLM</code> 的模板方法模式</p>
+</li>
+<li>
+<p><strong>Chain</strong>：组件编排</p>
+</li>
+<li>读 <code>03_llm_chain.md</code></li>
+<li>理解 <code>LLMChain</code> 是 LCEL 的语法糖</li>
+<li>理解 <code>SequentialChain</code> / <code>RouterChain</code> 的演进历史</li>
+</ol>
+<h4 id="1-2_1">第三阶段：理解状态（1-2 小时）<a class="headerlink" href="#1-2_1" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>Memory</strong>：对话状态管理</li>
+<li>读 <code>04_memory.md</code></li>
+<li>对比三种策略：Buffer / Window / Summary</li>
+<li>理解"无限/有限/压缩"的取舍</li>
+</ol>
+<h4 id="3-4">第四阶段：理解高级模式（3-4 小时）<a class="headerlink" href="#3-4" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>RAG</strong>：检索增强生成</li>
+<li>读 <code>05_rag.md</code></li>
+<li>理解"离线建库 + 在线查询"的两阶段</li>
+<li>
+<p>理解向量检索 = 嵌入 + 相似度 + top-k</p>
+</li>
+<li>
+<p><strong>Agent</strong>：工具使用代理</p>
+</li>
+<li>读 <code>06_agents.md</code></li>
+<li>理解 ReAct 的 Thought-Action-Observation 循环</li>
+<li>理解 Agent/Executor 分离</li>
+</ol>
+<h4 id="1">第五阶段：对比与迁移（1 小时）<a class="headerlink" href="#1" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>对比官方</strong>：理解取舍</li>
+<li>读 <code>99_comparison.md</code>（本文）</li>
+<li>理解教学版保留什么、裁剪什么</li>
+<li>准备迁移到官方版</li>
+</ol>
+<h3 id="43">4.3 学习建议<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>重点</th>
+<th>方法</th>
+<th>预计时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初学</td>
+<td>理解抽象</td>
+<td>读文档 + 读源码 + 跑示例</td>
+<td>2-3 小时</td>
+</tr>
+<tr>
+<td>进阶</td>
+<td>理解设计决策</td>
+<td>思考"为什么这样设计"</td>
+<td>1-2 小时</td>
+</tr>
+<tr>
+<td>实战</td>
+<td>迁移到官方</td>
+<td>用官方版重写示例</td>
+<td>3-5 小时</td>
+</tr>
+<tr>
+<td>深入</td>
+<td>读官方源码</td>
+<td>对照教学版理解细节</td>
+<td>持续</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44">4.4 不同背景的学习者<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<h4 id="_9">背景：学生（无工程经验）<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h4>
+<ol>
+<li>先读 Python 基础（dataclass、type hint、property）</li>
+<li>读教学版文档，每章跑示例</li>
+<li>改教学版源码做小实验</li>
+<li>暂时不迁移官方版，先理解原理</li>
+</ol>
+<h4 id="python">背景：工程师（有 Python 经验）<a class="headerlink" href="#python" title="Permanent link">&para;</a></h4>
+<ol>
+<li>快速通读教学版文档和源码</li>
+<li>重点看设计决策（为什么这样设计）</li>
+<li>迁移到官方版，搭建真实项目</li>
+<li>对照本文理解差异</li>
+</ol>
+<h4 id="_10">背景：研究者（关注算法）<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h4>
+<ol>
+<li>重点读 RAG 和 Agent 章节</li>
+<li>看源码中的算法实现（余弦相似度、递归切分、ReAct 解析）</li>
+<li>思考算法改进方向</li>
+<li>在教学版上做算法实验</li>
+</ol>
+<h4 id="_11">背景：面试准备<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h4>
+<ol>
+<li>通读所有章节</li>
+<li>重点记核心概念（Runnable、LCEL、RAG 三步、ReAct 循环）</li>
+<li>看每章的面试题</li>
+<li>用教学版源码作为"代码题"练习</li>
+</ol>
+<h3 id="45">4.5 学习误区<a class="headerlink" href="#45" title="Permanent link">&para;</a></h3>
+<h4 id="_12">误区一：只读文档不读源码<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h4>
+<p>文档讲"是什么"，源码讲"怎么实现"。只读文档理解浅，读源码才能理解深。</p>
+<h4 id="_13">误区二：跳过教学版直接学官方版<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h4>
+<p>官方版 50000 行代码，初学者容易迷失。先学教学版建立心智模型，再看官方版能快速定位核心。</p>
+<h4 id="_14">误区三：不动手改<a class="headerlink" href="#_14" title="Permanent link">&para;</a></h4>
+<p>只读不改，理解停留在表面。改一行代码看效果变化，是最深的理解方式。</p>
+<h4 id="_15">误区四：追求"会用"而非"理解"<a class="headerlink" href="#_15" title="Permanent link">&para;</a></h4>
+<p>"会用"看官方文档即可，"理解"需要看教学版。面试考的是"理解"而非"会用"。</p>
+<hr />
+<h2 id="_16">五、从教学版到生产<a class="headerlink" href="#_16" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 迁移指南<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<h4 id="_17">迁移步骤<a class="headerlink" href="#_17" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>理解教学版</strong>：通读 7 章文档 + 源码</li>
+<li><strong>安装官方版</strong>：<code>pip install langchain langchain-openai</code></li>
+<li><strong>替换 import</strong>：<code>mini_langchain</code> → <code>langchain</code></li>
+<li><strong>替换 Fake</strong>：<code>FakeLLM</code> → <code>ChatOpenAI</code>，<code>FakeEmbeddings</code> → <code>OpenAIEmbeddings</code></li>
+<li><strong>添加生产特性</strong>：流式、重试、异步、监控</li>
+<li><strong>迁移 deprecated API</strong>：<code>RetrievalQA</code> → LCEL，<code>AgentExecutor</code> → LangGraph</li>
+</ol>
+<h4 id="_18">迁移难度<a class="headerlink" href="#_18" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>迁移难度</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runnable / LCEL</td>
+<td>⭐</td>
+<td>API 几乎一致</td>
+</tr>
+<tr>
+<td>Prompt / LLM</td>
+<td>⭐</td>
+<td>替换 Fake 为真实模型</td>
+</tr>
+<tr>
+<td>Chain</td>
+<td>⭐⭐</td>
+<td>旧类 deprecated，改用 LCEL</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>⭐⭐</td>
+<td>加持久化后端</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>⭐⭐⭐</td>
+<td>替换 InMemory 为 FAISS/Chroma</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>⭐⭐⭐</td>
+<td>ReAct deprecated，改用 LangGraph</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52">5.2 代码对比<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<h4 id="chain">示例一：简单 Chain<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.chains</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLMChain</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">PromptTemplate</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.llms</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeLLM</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">chain</span> <span class="o">=</span> <span class="n">LLMChain</span><span class="p">(</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">prompt</span><span class="o">=</span><span class="n">PromptTemplate</span><span class="p">(</span><span class="s2">"回答: </span><span class="si">{question}</span><span class="s2">"</span><span class="p">),</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">llm</span><span class="o">=</span><span class="n">FakeLLM</span><span class="p">(</span><span class="n">response_func</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="p">),</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="p">)</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"question"</span><span class="p">:</span> <span class="s2">"你好"</span><span class="p">})</span>
+</span></code></pre></div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># 官方版（等价，API 几乎一致）</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.chains</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLMChain</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">PromptTemplate</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">chain</span> <span class="o">=</span> <span class="n">LLMChain</span><span class="p">(</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="n">prompt</span><span class="o">=</span><span class="n">PromptTemplate</span><span class="o">.</span><span class="n">from_template</span><span class="p">(</span><span class="s2">"回答: </span><span class="si">{question}</span><span class="s2">"</span><span class="p">),</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="n">llm</span><span class="o">=</span><span class="n">ChatOpenAI</span><span class="p">(),</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="p">)</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"question"</span><span class="p">:</span> <span class="s2">"你好"</span><span class="p">})</span>
+</span></code></pre></div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 官方推荐（LCEL，未来方向）</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">PromptTemplate</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.output_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrOutputParser</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">chain</span> <span class="o">=</span> <span class="n">PromptTemplate</span><span class="o">.</span><span class="n">from_template</span><span class="p">(</span><span class="s2">"回答: </span><span class="si">{question}</span><span class="s2">"</span><span class="p">)</span> <span class="o">|</span> <span class="n">ChatOpenAI</span><span class="p">()</span> <span class="o">|</span> <span class="n">StrOutputParser</span><span class="p">()</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"question"</span><span class="p">:</span> <span class="s2">"你好"</span><span class="p">})</span>
+</span></code></pre></div>
+<h4 id="rag_3">示例二：RAG<a class="headerlink" href="#rag_3" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.embeddings</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeEmbeddings</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.vectorstores</span><span class="w"> </span><span class="kn">import</span> <span class="n">InMemoryVectorStore</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.retrieval</span><span class="w"> </span><span class="kn">import</span> <span class="n">RetrievalQA</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="n">store</span> <span class="o">=</span> <span class="n">InMemoryVectorStore</span><span class="p">(</span><span class="n">FakeEmbeddings</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">128</span><span class="p">))</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="n">store</span><span class="o">.</span><span class="n">add_texts</span><span class="p">([</span><span class="s2">"文档1"</span><span class="p">,</span> <span class="s2">"文档2"</span><span class="p">])</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="n">rag</span> <span class="o">=</span> <span class="n">RetrievalQA</span><span class="o">.</span><span class="n">from_llm_and_retriever</span><span class="p">(</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>    <span class="n">llm</span><span class="o">=</span><span class="n">FakeLLM</span><span class="p">(),</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>    <span class="n">retriever</span><span class="o">=</span><span class="n">store</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># 官方版（LCEL，推荐）</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAIEmbeddings</span><span class="p">,</span> <span class="n">ChatOpenAI</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.vectorstores</span><span class="w"> </span><span class="kn">import</span> <span class="n">FAISS</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatPromptTemplate</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.output_parsers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrOutputParser</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnablePassthrough</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="n">store</span> <span class="o">=</span> <span class="n">FAISS</span><span class="o">.</span><span class="n">from_texts</span><span class="p">([</span><span class="s2">"文档1"</span><span class="p">,</span> <span class="s2">"文档2"</span><span class="p">],</span> <span class="n">OpenAIEmbeddings</span><span class="p">())</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="n">retriever</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="n">prompt</span> <span class="o">=</span> <span class="n">ChatPromptTemplate</span><span class="o">.</span><span class="n">from_template</span><span class="p">(</span><span class="s2">"基于: </span><span class="si">{context}</span><span class="se">\n</span><span class="s2">回答: </span><span class="si">{question}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="n">chain</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    <span class="p">{</span><span class="s2">"context"</span><span class="p">:</span> <span class="n">retriever</span> <span class="o">|</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">docs</span><span class="p">:</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)),</span>
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>     <span class="s2">"question"</span><span class="p">:</span> <span class="n">RunnablePassthrough</span><span class="p">()}</span>
+</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    <span class="o">|</span> <span class="n">prompt</span>
+</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>    <span class="o">|</span> <span class="n">ChatOpenAI</span><span class="p">()</span>
+</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>    <span class="o">|</span> <span class="n">StrOutputParser</span><span class="p">()</span>
+</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="p">)</span>
+</span></code></pre></div>
+<h4 id="agent_2">示例三：Agent<a class="headerlink" href="#agent_2" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReActAgent</span><span class="p">,</span> <span class="n">AgentExecutor</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">Calculator</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">ReActAgent</span><span class="p">(</span><span class="n">llm</span><span class="o">=</span><span class="n">FakeLLM</span><span class="p">(</span><span class="n">responses</span><span class="o">=</span><span class="p">[</span><span class="o">...</span><span class="p">]),</span> <span class="n">tools</span><span class="o">=</span><span class="p">[</span><span class="n">Calculator</span><span class="p">()])</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">executor</span> <span class="o">=</span> <span class="n">AgentExecutor</span><span class="p">(</span><span class="n">agent</span><span class="p">,</span> <span class="n">max_iterations</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"2+3=?"</span><span class="p">)</span>
+</span></code></pre></div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># 官方版（LangGraph，未来方向）</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.prebuilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_react_agent</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatOpenAI</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="nd">@tool</span>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">calculator</span><span class="p">(</span><span class="n">expression</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">    </span><span class="sd">"""数学计算器"""</span>
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">eval</span><span class="p">(</span><span class="n">expression</span><span class="p">))</span>
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>
+</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">create_react_agent</span><span class="p">(</span><span class="n">ChatOpenAI</span><span class="p">(),</span> <span class="n">tools</span><span class="o">=</span><span class="p">[</span><span class="n">calculator</span><span class="p">])</span>
+</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="n">result</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"messages"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"user"</span><span class="p">,</span> <span class="s2">"2+3=?"</span><span class="p">)]})</span>
+</span></code></pre></div>
+<h4 id="memory_1">示例四：带 Memory 的对话<a class="headerlink" href="#memory_1" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConversationBufferMemory</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.chains</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLMChain</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">memory</span> <span class="o">=</span> <span class="n">ConversationBufferMemory</span><span class="p">()</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">chain</span> <span class="o">=</span> <span class="n">LLMChain</span><span class="p">(</span><span class="n">prompt</span><span class="o">=</span><span class="n">prompt</span><span class="p">,</span> <span class="n">llm</span><span class="o">=</span><span class="n">FakeLLM</span><span class="p">(),</span> <span class="n">memory</span><span class="o">=</span><span class="n">memory</span><span class="p">)</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"question"</span><span class="p">:</span> <span class="s2">"你好"</span><span class="p">})</span>
+</span></code></pre></div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># 官方版（RunnableWithMessageHistory）</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables.history</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnableWithMessageHistory</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.chat_message_histories</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatMessageHistory</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">ChatOpenAI</span><span class="p">()</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="n">chain_with_history</span> <span class="o">=</span> <span class="n">RunnableWithMessageHistory</span><span class="p">(</span>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    <span class="n">chain</span><span class="p">,</span>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    <span class="k">lambda</span> <span class="n">session_id</span><span class="p">:</span> <span class="n">ChatMessageHistory</span><span class="p">(),</span>
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    <span class="n">input_messages_key</span><span class="o">=</span><span class="s2">"question"</span><span class="p">,</span>
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    <span class="n">history_messages_key</span><span class="o">=</span><span class="s2">"history"</span><span class="p">,</span>
+</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="p">)</span>
+</span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="n">result</span> <span class="o">=</span> <span class="n">chain_with_history</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
+</span><span id="__span-15-13"><a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    <span class="p">{</span><span class="s2">"question"</span><span class="p">:</span> <span class="s2">"你好"</span><span class="p">},</span>
+</span><span id="__span-15-14"><a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">"configurable"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"session_id"</span><span class="p">:</span> <span class="s2">"user1"</span><span class="p">}},</span>
+</span><span id="__span-15-15"><a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="p">)</span>
+</span></code></pre></div>
+<h4 id="_19">示例五：流式输出<a class="headerlink" href="#_19" title="Permanent link">&para;</a></h4>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># 教学版：不支持流式</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">result</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"问题"</span><span class="p">)</span>  <span class="c1"># 只能一次性返回</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># 官方版：支持流式</span>
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chain</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="s2">"问题"</span><span class="p">):</span>
+</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># token by token 输出</span>
+</span></code></pre></div>
+<p>这是教学版和官方版最明显的体验差异——流式输出对聊天界面至关重要。</p>
+<hr />
+<h2 id="api">六、API 对照表<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<h3 id="61-schema">6.1 Schema 层<a class="headerlink" href="#61-schema" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Runnable</code></td>
+<td><code>Runnable</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>RunnableSequence</code></td>
+<td><code>RunnableSequence</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>RunnableLambda</code></td>
+<td><code>RunnableLambda</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>RunnablePassthrough</code></td>
+<td><code>RunnablePassthrough</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>RunnableConfig</code></td>
+<td><code>RunnableConfig</code></td>
+<td>官方更丰富</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-prompts">6.2 Prompts 层<a class="headerlink" href="#62-prompts" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PromptTemplate</code></td>
+<td><code>PromptTemplate</code></td>
+<td>官方支持 jinja2</td>
+</tr>
+<tr>
+<td><code>ChatPromptTemplate</code></td>
+<td><code>ChatPromptTemplate</code></td>
+<td>官方有 MessagesPlaceholder</td>
+</tr>
+<tr>
+<td><code>HumanMessage</code></td>
+<td><code>HumanMessage</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>AIMessage</code></td>
+<td><code>AIMessage</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>SystemMessage</code></td>
+<td><code>SystemMessage</code></td>
+<td>完全一致</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-llms">6.3 LLMs 层<a class="headerlink" href="#63-llms" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BaseLLM</code></td>
+<td><code>BaseLLM</code></td>
+<td>模板方法一致</td>
+</tr>
+<tr>
+<td><code>FakeLLM</code></td>
+<td><code>FakeLLM</code></td>
+<td>官方在 langchain-core</td>
+</tr>
+<tr>
+<td><code>ChatOpenAI</code></td>
+<td><code>ChatOpenAI</code></td>
+<td>官方在 langchain-openai</td>
+</tr>
+<tr>
+<td>-</td>
+<td><code>ChatAnthropic</code></td>
+<td>教学版无</td>
+</tr>
+<tr>
+<td>-</td>
+<td><code>ChatOllama</code></td>
+<td>教学版无</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-chains">6.4 Chains 层<a class="headerlink" href="#64-chains" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LLMChain</code></td>
+<td><code>LLMChain</code> (deprecated)</td>
+<td>都推荐 LCEL</td>
+</tr>
+<tr>
+<td><code>SequentialChain</code></td>
+<td><code>SequentialChain</code> (deprecated)</td>
+<td>都推荐 LCEL</td>
+</tr>
+<tr>
+<td><code>RouterChain</code></td>
+<td><code>RouterChain</code> (deprecated)</td>
+<td>都推荐 LCEL</td>
+</tr>
+</tbody>
+</table>
+<h3 id="65-memory">6.5 Memory 层<a class="headerlink" href="#65-memory" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ConversationBufferMemory</code></td>
+<td><code>ConversationBufferMemory</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>ConversationBufferWindowMemory</code></td>
+<td><code>ConversationBufferWindowMemory</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>ConversationSummaryMemory</code></td>
+<td><code>ConversationSummaryMemory</code></td>
+<td>官方更完整</td>
+</tr>
+<tr>
+<td>-</td>
+<td><code>VectorStoreRetrieverMemory</code></td>
+<td>教学版无</td>
+</tr>
+</tbody>
+</table>
+<h3 id="66-rag">6.6 RAG 层<a class="headerlink" href="#66-rag" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Embeddings</code></td>
+<td><code>Embeddings</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>FakeEmbeddings</code></td>
+<td><code>FakeEmbeddings</code></td>
+<td>官方在 langchain-core</td>
+</tr>
+<tr>
+<td><code>OpenAIEmbeddings</code></td>
+<td><code>OpenAIEmbeddings</code></td>
+<td>官方在 langchain-openai</td>
+</tr>
+<tr>
+<td><code>VectorStore</code></td>
+<td><code>VectorStore</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>InMemoryVectorStore</code></td>
+<td><code>InMemoryVectorStore</code></td>
+<td>官方在 langchain-core</td>
+</tr>
+<tr>
+<td>-</td>
+<td><code>FAISS</code></td>
+<td>教学版无</td>
+</tr>
+<tr>
+<td>-</td>
+<td><code>Chroma</code></td>
+<td>教学版无</td>
+</tr>
+<tr>
+<td><code>Document</code></td>
+<td><code>Document</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>TextSplitter</code></td>
+<td><code>TextSplitter</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>RecursiveCharacterTextSplitter</code></td>
+<td><code>RecursiveCharacterTextSplitter</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>TextLoader</code></td>
+<td><code>TextLoader</code></td>
+<td>官方在 langchain-community</td>
+</tr>
+<tr>
+<td><code>RetrievalQA</code></td>
+<td><code>RetrievalQA</code> (deprecated)</td>
+<td>都推荐 LCEL</td>
+</tr>
+<tr>
+<td><code>format_documents</code></td>
+<td><code>(lambda docs: "\n".join(d.page_content for d in docs))</code></td>
+<td>教学版有便捷函数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="67-tools">6.7 Tools 层<a class="headerlink" href="#67-tools" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BaseTool</code></td>
+<td><code>BaseTool</code></td>
+<td>官方用 Pydantic schema</td>
+</tr>
+<tr>
+<td><code>Tool</code></td>
+<td><code>Tool</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td><code>Calculator</code></td>
+<td>- (langchain-experimental)</td>
+<td>教学版有</td>
+</tr>
+<tr>
+<td><code>FakeSearch</code></td>
+<td>- (用 mock)</td>
+<td>教学版有</td>
+</tr>
+</tbody>
+</table>
+<h3 id="68-agents">6.8 Agents 层<a class="headerlink" href="#68-agents" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReActAgent</code></td>
+<td>(deprecated)</td>
+<td>官方推荐 LangGraph</td>
+</tr>
+<tr>
+<td><code>AgentExecutor</code></td>
+<td><code>AgentExecutor</code> (deprecated)</td>
+<td>官方推荐 LangGraph</td>
+</tr>
+<tr>
+<td><code>AgentAction</code></td>
+<td><code>AgentAction</code></td>
+<td>完全一致</td>
+</tr>
+<tr>
+<td>-</td>
+<td><code>create_openai_tools_agent</code></td>
+<td>教学版无</td>
+</tr>
+<tr>
+<td>-</td>
+<td><code>create_react_agent</code> (LangGraph)</td>
+<td>教学版无</td>
+</tr>
+</tbody>
+</table>
+<h3 id="69">6.9 命名差异速查<a class="headerlink" href="#69" title="Permanent link">&para;</a></h3>
+<p>迁移时最容易踩的命名坑：</p>
+<table>
+<thead>
+<tr>
+<th>教学版</th>
+<th>官方版</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Document.text</code></td>
+<td><code>Document.page_content</code></td>
+<td>属性名不同</td>
+</tr>
+<tr>
+<td><code>Document(text=...)</code></td>
+<td><code>Document(page_content=...)</code></td>
+<td>构造参数不同</td>
+</tr>
+<tr>
+<td><code>format_documents(docs)</code></td>
+<td><code>"\n\n".join(d.page_content for d in docs)</code></td>
+<td>无同名函数</td>
+</tr>
+<tr>
+<td><code>FakeLLM(responses=[...])</code></td>
+<td><code>FakeLLM(successive_results=[...])</code></td>
+<td>参数名不同</td>
+</tr>
+<tr>
+<td><code>RetrievalQA.from_llm_and_retriever</code></td>
+<td>LCEL 组合</td>
+<td>API 范式不同</td>
+</tr>
+<tr>
+<td><code>store.as_retriever(k=3)</code></td>
+<td><code>store.as_retriever(search_kwargs={"k": 3})</code></td>
+<td>参数传递不同</td>
+</tr>
+</tbody>
+</table>
+<p><strong>迁移建议</strong>：全局搜索替换上述命名差异，然后跑测试验证。</p>
+<hr />
+<h2 id="_20">七、常见迁移问题<a class="headerlink" href="#_20" title="Permanent link">&para;</a></h2>
+<h3 id="71-lcel-batch-stream">7.1 为什么我的 LCEL 链没有 <code>batch</code> / <code>stream</code>？<a class="headerlink" href="#71-lcel-batch-stream" title="Permanent link">&para;</a></h3>
+<p><strong>问题</strong>：教学版 Runnable 只实现了 <code>invoke</code> / <code>ainvoke</code>，没有 <code>batch</code> / <code>stream</code>。</p>
+<p><strong>解决</strong>：迁移到官方版后自动获得。LCEL 的设计目标是"实现 <code>invoke</code> 自动获得 <code>batch</code> / <code>stream</code>"，但教学版为简化未实现这个自动推导。</p>
+<h3 id="72-retrievalqa-deprecated">7.2 为什么 <code>RetrievalQA</code> 在官方版被 deprecated？<a class="headerlink" href="#72-retrievalqa-deprecated" title="Permanent link">&para;</a></h3>
+<p><strong>问题</strong>：教学版有 <code>RetrievalQA</code> 类，官方版标记为 deprecated。</p>
+<p><strong>原因</strong>：官方推荐用 LCEL 组合替代专门类：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># 旧: RetrievalQA（已 deprecated）</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="n">rag</span> <span class="o">=</span> <span class="n">RetrievalQA</span><span class="o">.</span><span class="n">from_chain_type</span><span class="p">(</span><span class="n">llm</span><span class="o">=</span><span class="n">llm</span><span class="p">,</span> <span class="n">retriever</span><span class="o">=</span><span class="n">retriever</span><span class="p">)</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># 新: LCEL（推荐）</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="n">rag</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"context"</span><span class="p">:</span> <span class="n">retriever</span> <span class="o">|</span> <span class="n">format_docs</span><span class="p">,</span> <span class="s2">"question"</span><span class="p">:</span> <span class="n">RunnablePassthrough</span><span class="p">()}</span> <span class="o">|</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">llm</span>
+</span></code></pre></div>
+<p>LCEL 更灵活、可组合、自动支持流式/异步/批量。</p>
+<h3 id="73-agentexecutor-deprecated">7.3 为什么 <code>AgentExecutor</code> 在官方版被 deprecated？<a class="headerlink" href="#73-agentexecutor-deprecated" title="Permanent link">&para;</a></h3>
+<p><strong>问题</strong>：教学版有 <code>AgentExecutor</code>，官方版标记为 deprecated。</p>
+<p><strong>原因</strong>：官方推荐用 <strong>LangGraph</strong> 替代。LangGraph 用图结构更通用，支持多 Agent、并行、人工干预。</p>
+<h3 id="74-fakellm">7.4 教学版的 <code>FakeLLM</code> 和官方版的一样吗？<a class="headerlink" href="#74-fakellm" title="Permanent link">&para;</a></h3>
+<p><strong>基本一致</strong>，但官方版 <code>FakeLLM</code> 在 <code>langchain_core.language_models.fake_llm</code>，支持更多功能（流式、异步、工具调用模拟）。</p>
+<h3 id="75-inmemoryvectorstore">7.5 教学版的 <code>InMemoryVectorStore</code> 和官方版的一样吗？<a class="headerlink" href="#75-inmemoryvectorstore" title="Permanent link">&para;</a></h3>
+<p><strong>基本一致</strong>，官方版在 <code>langchain_core.vectorstores.in_memory</code>，但官方版额外支持：</p>
+<ul>
+<li>异步方法（<code>aadd_texts</code>, <code>asimilarity_search</code>）</li>
+<li>相似度搜索带分数（<code>similarity_search_with_score</code>）</li>
+<li>MMR 搜索（<code>max_marginal_relevance_search</code>）</li>
+<li>持久化（<code>dump</code>, <code>load</code>）</li>
+</ul>
+<h3 id="76-str-str-pydantic-schema">7.6 如何处理 <code>str → str</code> 到 Pydantic schema 的迁移？<a class="headerlink" href="#76-str-str-pydantic-schema" title="Permanent link">&para;</a></h3>
+<p><strong>问题</strong>：教学版工具是 <code>str → str</code>，官方版用 Pydantic schema。</p>
+<p><strong>迁移</strong>：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">Calculator</span><span class="p">(</span><span class="n">BaseTool</span><span class="p">):</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">input</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">eval</span><span class="p">(</span><span class="nb">input</span><span class="p">))</span>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># 官方版</span>
+</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>
+</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">CalculatorInput</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>    <span class="n">expression</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"数学表达式"</span><span class="p">)</span>
+</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
+</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">Calculator</span><span class="p">(</span><span class="n">BaseTool</span><span class="p">):</span>
+</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"calculator"</span>
+</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"数学计算器"</span>
+</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>    <span class="n">args_schema</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">BaseModel</span><span class="p">]</span> <span class="o">=</span> <span class="n">CalculatorInput</span>
+</span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>
+</span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expression</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">eval</span><span class="p">(</span><span class="n">expression</span><span class="p">))</span>
+</span></code></pre></div>
+<h3 id="77-langsmith">7.7 教学版没有 LangSmith 集成，怎么监控？<a class="headerlink" href="#77-langsmith" title="Permanent link">&para;</a></h3>
+<p><strong>教学版无内置监控</strong>。迁移到官方版后：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"LANGCHAIN_TRACING_V2"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"true"</span>
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"LANGCHAIN_API_KEY"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"ls__..."</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="c1"># 之后所有调用自动上报到 LangSmith</span>
+</span></code></pre></div>
+<h3 id="78-format_documents">7.8 教学版的 <code>format_documents</code> 在官方版叫什么？<a class="headerlink" href="#78-format_documents" title="Permanent link">&para;</a></h3>
+<p>教学版有便捷函数 <code>format_documents(docs)</code>，官方版没有同名函数，通常用 lambda：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.retrieval.rag</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_documents</span>
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="n">context</span> <span class="o">=</span> <span class="n">format_documents</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># 官方版</span>
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="n">context</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span>
+</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># 或</span>
+</span><span id="__span-20-8"><a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.documents</span><span class="w"> </span><span class="kn">import</span> <span class="n">Document</span>
+</span><span id="__span-20-9"><a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">format_documents</span><span class="p">(</span><span class="n">docs</span><span class="p">):</span>
+</span><span id="__span-20-10"><a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>    <span class="k">return</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">page_content</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">)</span>
+</span></code></pre></div>
+<p>注意官方版 <code>Document</code> 的文本属性是 <code>page_content</code>，教学版是 <code>text</code>。</p>
+<h3 id="79-documenttext-vs-documentpage_content">7.9 教学版 <code>Document.text</code> vs 官方版 <code>Document.page_content</code><a class="headerlink" href="#79-documenttext-vs-documentpage_content" title="Permanent link">&para;</a></h3>
+<p>这是迁移时最容易踩的坑：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="n">doc</span> <span class="o">=</span> <span class="n">Document</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"内容"</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="o">...</span><span class="p">})</span>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># "内容"</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="c1"># 官方版</span>
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="n">doc</span> <span class="o">=</span> <span class="n">Document</span><span class="p">(</span><span class="n">page_content</span><span class="o">=</span><span class="s2">"内容"</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="o">...</span><span class="p">})</span>
+</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">page_content</span><span class="p">)</span>  <span class="c1"># "内容"</span>
+</span></code></pre></div>
+<p><strong>迁移方法</strong>：全局替换 <code>.text</code> → <code>.page_content</code>，构造时 <code>text=</code> → <code>page_content=</code>。</p>
+<h3 id="710-memory">7.10 教学版的 Memory 怎么迁移到官方版？<a class="headerlink" href="#710-memory" title="Permanent link">&para;</a></h3>
+<p>教学版 Memory 是独立类，官方版推荐用 <code>RunnableWithMessageHistory</code> 包装：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConversationBufferMemory</span>
+</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="n">memory</span> <span class="o">=</span> <span class="n">ConversationBufferMemory</span><span class="p">()</span>
+</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="n">memory</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"你好"</span><span class="p">,</span> <span class="s2">"你好！"</span><span class="p">)</span>
+</span><span id="__span-22-5"><a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="n">history</span> <span class="o">=</span> <span class="n">memory</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>
+</span><span id="__span-22-6"><a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
+</span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># 官方版（推荐）</span>
+</span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables.history</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnableWithMessageHistory</span>
+</span><span id="__span-22-9"><a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.chat_message_histories</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatMessageHistory</span>
+</span><span id="__span-22-10"><a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>
+</span><span id="__span-22-11"><a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="n">chain_with_history</span> <span class="o">=</span> <span class="n">RunnableWithMessageHistory</span><span class="p">(</span>
+</span><span id="__span-22-12"><a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>    <span class="n">chain</span><span class="p">,</span>
+</span><span id="__span-22-13"><a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>    <span class="k">lambda</span> <span class="n">session_id</span><span class="p">:</span> <span class="n">ChatMessageHistory</span><span class="p">(),</span>
+</span><span id="__span-22-14"><a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>    <span class="n">input_messages_key</span><span class="o">=</span><span class="s2">"question"</span><span class="p">,</span>
+</span><span id="__span-22-15"><a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>    <span class="n">history_messages_key</span><span class="o">=</span><span class="s2">"history"</span><span class="p">,</span>
+</span><span id="__span-22-16"><a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a><span class="p">)</span>
+</span></code></pre></div>
+<h3 id="711-fakellm-responses">7.11 如何处理 <code>FakeLLM</code> 的 <code>responses</code> 列表模式？<a class="headerlink" href="#711-fakellm-responses" title="Permanent link">&para;</a></h3>
+<p>教学版 <code>FakeLLM</code> 支持 <code>responses=[...]</code> 按顺序返回，用于测试 Agent 多步推理。官方版 <code>FakeLLM</code> 也有类似功能：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># 教学版</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mini_langchain.llms</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeLLM</span>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="n">llm</span> <span class="o">=</span> <span class="n">FakeLLM</span><span class="p">(</span><span class="n">responses</span><span class="o">=</span><span class="p">[</span><span class="s2">"回复1"</span><span class="p">,</span> <span class="s2">"回复2"</span><span class="p">,</span> <span class="s2">"回复3"</span><span class="p">])</span>
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="c1"># 官方版</span>
+</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.language_models.fake_llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeLLM</span>
+</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.outputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Generation</span>
+</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="n">llm</span> <span class="o">=</span> <span class="n">FakeLLM</span><span class="p">(</span><span class="n">successive_results</span><span class="o">=</span><span class="p">[</span><span class="n">Generation</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"回复1"</span><span class="p">),</span> <span class="n">Generation</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"回复2"</span><span class="p">)])</span>
+</span></code></pre></div>
+<h3 id="712-stroutputparser">7.12 教学版没有 <code>StrOutputParser</code>，怎么处理？<a class="headerlink" href="#712-stroutputparser" title="Permanent link">&para;</a></h3>
+<p>官方版 LCEL 链通常以 <code>StrOutputParser</code> 结尾提取字符串：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># 官方版</span>
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">ChatOpenAI</span><span class="p">()</span> <span class="o">|</span> <span class="n">StrOutputParser</span><span class="p">()</span>
+</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="c1"># StrOutputParser 把 AIMessage 的 content 提取为 str</span>
+</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>
+</span><span id="__span-24-5"><a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="c1"># 教学版</span>
+</span><span id="__span-24-6"><a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="c1"># 教学版的 LLM 直接返回 str，无需 StrOutputParser</span>
+</span><span id="__span-24-7"><a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">FakeLLM</span><span class="p">()</span>
+</span><span id="__span-24-8"><a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="c1"># chain.invoke(...) 直接返回 str</span>
+</span></code></pre></div>
+<p>迁移时：教学版链不加 <code>StrOutputParser</code>，官方版链需加。</p>
+<hr />
+<h2 id="_21">八、延伸思考<a class="headerlink" href="#_21" title="Permanent link">&para;</a></h2>
+<h3 id="81">8.1 教学版的价值<a class="headerlink" href="#81" title="Permanent link">&para;</a></h3>
+<h4 id="_22">价值一：暴露设计决策<a class="headerlink" href="#_22" title="Permanent link">&para;</a></h4>
+<p>官方 50000 行代码中，设计决策被实现细节淹没。教学版 1000 行代码中，每个设计决策都清晰可见：</p>
+<ul>
+<li>为什么 <code>Runnable</code> 是 Generic？（类型安全 + 组合直觉）</li>
+<li>为什么 <code>|</code> 返回 <code>RunnableSequence</code>？（展平优化）</li>
+<li>为什么 <code>BaseLLM</code> 用模板方法？（回调集成 + 子类简化）</li>
+<li>为什么 Agent/Executor 分离？（决策与执行解耦）</li>
+<li>为什么 <code>as_retriever</code> 返回函数？（依赖倒置）</li>
+<li>为什么 <code>RecursiveCharacterTextSplitter</code> 用递归？（语义边界优先）</li>
+</ul>
+<h4 id="_23">价值二：可通读<a class="headerlink" href="#_23" title="Permanent link">&para;</a></h4>
+<p>1000 行代码可以一次性通读，建立全局心智模型。50000 行代码只能局部阅读，容易迷失。</p>
+<h4 id="_24">价值三：可修改<a class="headerlink" href="#_24" title="Permanent link">&para;</a></h4>
+<p>学生可以修改教学版源码做实验：</p>
+<ul>
+<li>改 <code>FakeEmbeddings</code> 的哈希算法看检索效果</li>
+<li>改 <code>ReActAgent</code> 的提示词看 Agent 行为</li>
+<li>加新工具、新 Memory 策略、新 Chain 类型</li>
+</ul>
+<p>这种"动手改"是理解的最深层次。</p>
+<h4 id="_25">价值四：面试准备<a class="headerlink" href="#_25" title="Permanent link">&para;</a></h4>
+<p>教学版覆盖了 LangChain 的所有核心概念，足以应对面试：</p>
+<ul>
+<li>LCEL 是什么？为什么用 <code>|</code>？</li>
+<li>RAG 的三步流程？</li>
+<li>ReAct 的 Thought-Action-Observation？</li>
+<li>Agent/Executor 为什么分离？</li>
+<li>三种 Memory 策略的取舍？</li>
+</ul>
+<h3 id="82">8.2 官方版的演进方向<a class="headerlink" href="#82" title="Permanent link">&para;</a></h3>
+<h4 id="lcel">趋势一：LCEL 统一编排<a class="headerlink" href="#lcel" title="Permanent link">&para;</a></h4>
+<p>所有专门 Chain 类 deprecated，LCEL 成为唯一编排方式。未来可能进一步统一到 LangGraph。</p>
+<h4 id="langgraph-agent">趋势二：LangGraph 替代 Agent<a class="headerlink" href="#langgraph-agent" title="Permanent link">&para;</a></h4>
+<p><code>AgentExecutor</code> deprecated，LangGraph 成为 Agent 的未来。图结构比循环更通用。</p>
+<h4 id="_26">趋势三：结构化工具调用<a class="headerlink" href="#_26" title="Permanent link">&para;</a></h4>
+<p><code>str → str</code> 工具逐渐被 Pydantic schema 工具替代。Function Calling 比 ReAct 更可靠。</p>
+<h4 id="_27">趋势四：流式优先<a class="headerlink" href="#_27" title="Permanent link">&para;</a></h4>
+<p>越来越多场景需要流式输出（聊天界面、实时展示）。官方版强化了 stream 支持。</p>
+<h4 id="_28">趋势五：可观测性<a class="headerlink" href="#_28" title="Permanent link">&para;</a></h4>
+<p>LangSmith 深度集成，监控、调试、评估一体化。</p>
+<h4 id="_29">趋势六：多模态<a class="headerlink" href="#_29" title="Permanent link">&para;</a></h4>
+<p>视觉、音频、视频输入支持。教学版仅文本。</p>
+<h3 id="83">8.3 教学版如何跟进？<a class="headerlink" href="#83" title="Permanent link">&para;</a></h3>
+<p>教学版不需要跟进所有趋势，但应保持核心抽象稳定：</p>
+<ul>
+<li>✅ 保留 Runnable + LCEL（核心抽象不变）</li>
+<li>✅ 保留 RAG 三步流程（核心思想不变）</li>
+<li>✅ 保留 ReAct 循环（教学价值高）</li>
+<li>⚠️ 可考虑加 LangGraph 简化版（图结构教学）</li>
+<li>❌ 不加流式/批量（生产特性，不增加教学价值）</li>
+<li>❌ 不加多模态（偏离文本 LLM 主题）</li>
+</ul>
+<h3 id="84">8.4 面试题<a class="headerlink" href="#84" title="Permanent link">&para;</a></h3>
+<p><strong>Q1: LangChain 的核心抽象是什么？</strong></p>
+<p>A: <code>Runnable</code> 接口 + LCEL 管道。所有组件（Prompt、LLM、Chain、Memory、Retriever、Tool、Agent）都实现 <code>Runnable</code>，通过 <code>|</code> 组合。这是"统一接口 + 组合代替继承"的设计。</p>
+<p><strong>Q2: 为什么官方 deprecated <code>RetrievalQA</code> 和 <code>AgentExecutor</code>？</strong></p>
+<p>A: 两者都是"专门类"，功能固定不可组合。官方推荐用 LCEL（<code>retriever | prompt | llm</code>）和 LangGraph（图结构）替代，更灵活、更通用、自动支持流式/异步/批量。</p>
+<p><strong>Q3: 教学版和官方版的核心差异在哪？</strong></p>
+<p>A: 核心抽象完全一致（Runnable/LCEL/RAG/ReAct），差异在**生产特性**：流式、批量、重试、异步、持久化、监控、多模型集成、真实向量库。教学版讲清"是什么和为什么"，官方版解决"怎么用得好"。</p>
+<p><strong>Q4: 从教学版迁移到官方版难吗？</strong></p>
+<p>A: 不难。API 几乎一致，主要工作是：(1) 替换 Fake 为真实模型、(2) 替换 InMemory 为真实向量库、(3) deprecated API 改用 LCEL/LangGraph。核心概念无需重新学习。</p>
+<p><strong>Q5: 为什么要学教学版，不直接学官方版？</strong></p>
+<p>A: 官方版 50000 行代码，初学者容易迷失在细节中。教学版 1000 行代码讲清核心抽象，建立心智模型后再看官方版，能快速定位"哪些是核心、哪些是工程优化"。先学教学版再学官方版，比直接学官方版更快。</p>
+<p><strong>Q6: LangChain 的 LCEL 相比传统 Chain 类有什么优势？</strong></p>
+<p>A: 三大优势：(1) <strong>组合性</strong>——任意 Runnable 都可用 <code>|</code> 拼接，无需专门类；(2) <strong>自动获得能力</strong>——实现 <code>invoke</code> 自动支持 <code>batch</code>/<code>stream</code>/<code>ainvoke</code>；(3) <strong>类型安全</strong>——Generic 类型参数让组合时的类型流动可见。</p>
+<p><strong>Q7: RAG 为什么比微调更适合知识更新？</strong></p>
+<p>A: RAG 把知识外置到向量库，更新只需重建索引（分钟级）；微调把知识融进权重，更新需重新训练（小时/天级）。且 RAG 可解释（可展示来源）、低幻觉（有据可查）、易审计。</p>
+<p><strong>Q8: ReAct 和 Function Calling 该用哪个？</strong></p>
+<p>A: 生产用 Function Calling（更可靠），教学/开源模型用 ReAct（更通用）。ReAct 的 Thought 提供可解释性，Function Calling 更结构化但黑盒。</p>
+<h3 id="85">8.5 练习题<a class="headerlink" href="#85" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>对比教学版和官方版的 <code>Runnable</code> 源码</strong>：列出官方版多出的方法。</p>
+</li>
+<li>
+<p><strong>用官方版重写教学版的某个示例</strong>：体会 API 差异。</p>
+</li>
+<li>
+<p><strong>找出教学版中 3 个"对齐官方"的设计</strong>：如 <code>as_retriever</code>、<code>from_llm_and_retriever</code>。</p>
+</li>
+<li>
+<p><strong>找出教学版中 3 个"简化官方"的设计</strong>：如 <code>str → str</code> 工具、线性扫描向量库。</p>
+</li>
+<li>
+<p><strong>思考题</strong>：如果让你设计教学版，会加什么、减什么？为什么？</p>
+</li>
+<li>
+<p><strong>迁移练习</strong>：把教学版的某个完整示例（如 RAG 问答）迁移到官方版，记录所有改动点。</p>
+</li>
+<li>
+<p><strong>性能对比</strong>：用相同任务，对比教学版 InMemoryVectorStore 和官方版 FAISS 的检索速度。</p>
+</li>
+<li>
+<p><strong>API 对照练习</strong>：不看本文的 API 对照表，凭记忆列出教学版和官方版的对应关系。</p>
+</li>
+</ol>
+<h3 id="86">8.6 深度思考：教学版的边界在哪？<a class="headerlink" href="#86" title="Permanent link">&para;</a></h3>
+<p>教学版应该**讲到什么程度**停止？这是一个设计权衡：</p>
+<h4 id="_30">应该讲的（核心抽象）<a class="headerlink" href="#_30" title="Permanent link">&para;</a></h4>
+<ul>
+<li>✅ Runnable 统一接口</li>
+<li>✅ LCEL 管道组合</li>
+<li>✅ 模板方法模式</li>
+<li>✅ RAG 三步流程</li>
+<li>✅ ReAct 循环</li>
+<li>✅ Agent/Executor 分离</li>
+</ul>
+<h4 id="_31">可以讲的（重要但非核心）<a class="headerlink" href="#_31" title="Permanent link">&para;</a></h4>
+<ul>
+<li>⚠️ 三种 Memory 策略对比</li>
+<li>⚠️ 递归切分策略</li>
+<li>⚠️ as_retriever 依赖倒置</li>
+<li>⚠️ FakeLLM 三种模式</li>
+</ul>
+<h4 id="_32">不应该讲的（生产特性）<a class="headerlink" href="#_32" title="Permanent link">&para;</a></h4>
+<ul>
+<li>❌ batch / stream 实现</li>
+<li>❌ 重试 / fallback 机制</li>
+<li>❌ 异步原生实现</li>
+<li>❌ 持久化后端</li>
+<li>❌ LangSmith 集成</li>
+<li>❌ 多模型集成</li>
+</ul>
+<h4 id="_33">边界情况（可讲可不讲）<a class="headerlink" href="#_33" title="Permanent link">&para;</a></h4>
+<ul>
+<li>🤔 LangGraph 简化版（图结构教学）</li>
+<li>🤔 Function Calling（结构化工具调用）</li>
+<li>🤔 流式输出的概念（不实现，但讲思想）</li>
+</ul>
+<p><strong>原则</strong>：教学版的目标是"理解 LangChain 的设计哲学"，而非"会用 LangChain"。会用看官方文档即可，理解需要看教学版。</p>
+<h3 id="87">8.7 教学版与官方版的协同<a class="headerlink" href="#87" title="Permanent link">&para;</a></h3>
+<p>理想的学习路径是**两者协同**：</p>
+<pre class="mermaid"><code>graph LR
+    A[读教学版文档] --&gt; B[读教学版源码]
+    B --&gt; C[跑教学版示例]
+    C --&gt; D[改教学版源码做实验]
+    D --&gt; E[读官方版文档]
+    E --&gt; F[用官方版重写示例]
+    F --&gt; G[生产部署官方版]
+    G --&gt; H[遇到问题回查教学版原理]
+
+    style A fill:#e1f5fe
+    style D fill:#fff3e0
+    style G fill:#c8e6c9
+    style H fill:#fce4ec</code></pre>
+<p><strong>关键环节</strong>：</p>
+<ol>
+<li><strong>改教学版源码</strong>：这是最关键的一步。只有动手改过，才真正理解。</li>
+<li><strong>用官方版重写</strong>：体会 API 差异，理解生产特性。</li>
+<li><strong>回查原理</strong>：生产中遇到问题，回教学版找原理，比翻官方文档更快。</li>
+</ol>
+<hr />
+<h2 id="_34">九、总结<a class="headerlink" href="#_34" title="Permanent link">&para;</a></h2>
+<p>本文逐模块对比了 Mini-LangChain 和官方 LangChain，揭示了教学版的设计取舍。</p>
+<h3 id="91">9.1 核心结论<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>核心抽象完全一致</strong>：Runnable/LCEL/RAG/ReAct/Agent-Executor 分离</li>
+<li><strong>差异在生产特性</strong>：流式/批量/重试/异步/持久化/监控</li>
+<li><strong>教学版讲清"是什么和为什么"</strong>，官方版解决"怎么用得好"</li>
+<li><strong>迁移成本低</strong>：API 几乎一致，主要替换 Fake 和 deprecated API</li>
+</ol>
+<h3 id="92">9.2 何时用哪个<a class="headerlink" href="#92" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学习原理</td>
+<td>教学版</td>
+</tr>
+<tr>
+<td>课堂演示</td>
+<td>教学版</td>
+</tr>
+<tr>
+<td>快速原型</td>
+<td>官方版</td>
+</tr>
+<tr>
+<td>生产部署</td>
+<td>官方版</td>
+</tr>
+<tr>
+<td>面试准备</td>
+<td>教学版（概念）+ 官方版（API）</td>
+</tr>
+<tr>
+<td>二次开发</td>
+<td>先教学版理原理，再官方版做生产</td>
+</tr>
+</tbody>
+</table>
+<h3 id="93">9.3 学习建议<a class="headerlink" href="#93" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>先通读教学版</strong>：7 章文档 + 1000 行源码，建立心智模型</li>
+<li><strong>再对照官方版</strong>：用本文的 API 对照表迁移</li>
+<li><strong>最后实战</strong>：用官方版搭建真实项目，遇到问题回查教学版原理</li>
+</ol>
+<h3 id="94">9.4 完整学习闭环<a class="headerlink" href="#94" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>graph TB
+    A[第一步: 读教学版文档] --&gt; B[第二步: 读教学版源码]
+    B --&gt; C[第三步: 跑教学版示例]
+    C --&gt; D[第四步: 改教学版源码]
+    D --&gt; E[第五步: 读本文对比]
+    E --&gt; F[第六步: 用官方版重写]
+    F --&gt; G[第七步: 生产部署]
+    G --&gt; H[第八步: 遇问题回查原理]
+
+    style A fill:#e1f5fe
+    style D fill:#fff3e0
+    style G fill:#c8e6c9
+    style H fill:#fce4ec</code></pre>
+<h3 id="95">9.5 检查清单<a class="headerlink" href="#95" title="Permanent link">&para;</a></h3>
+<p>学完教学版后，你应该能回答以下问题：</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Runnable 是什么？为什么用 Generic？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> LCEL 的 <code>|</code> 运算符如何工作？为什么返回 RunnableSequence？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> BaseLLM 为什么用模板方法模式？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 三种 Memory 策略各自的取舍？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> RAG 的三步流程是什么？为什么能减少幻觉？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 向量检索的本质是什么？（嵌入 + 相似度 + top-k）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> ReAct 的 Thought-Action-Observation 循环？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Agent/Executor 为什么分离？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> as_retriever 为什么返回函数而非类？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 官方版 deprecated 了哪些 API？为什么？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 教学版和官方版的核心差异在哪？</li>
+</ul>
+<p>如果都能回答，说明你已经理解了 LangChain 的设计哲学。</p>
+<p><strong>Mini-LangChain 的终极价值</strong>：在 1000 行代码中，讲清 LangChain 50000 行代码的骨架。理解了这 1000 行，就理解了 LangChain 的设计哲学。</p>
+<hr />
+<p>/// note | 相关文档
+- <a href="../01_runnable/">01 Runnable</a> — 统一接口
+- <a href="../02_prompts/">02 Prompts</a> / <a href="../02_llms/">02 LLMs</a> — 输入输出
+- <a href="../03_lcel/">03 LCEL</a> / <a href="../03_llm_chain/">03 LLMChain</a> — 组件编排
+- <a href="../04_memory/">04 Memory</a> — 状态管理
+- <a href="../05_rag/">05 RAG</a> — 检索增强生成
+- <a href="../06_agents/">06 Agents</a> — 工具与代理
+///</p>
+<p>/// tip | 官方资源
+- 官方文档：https://python.langchain.com
+- LangGraph：https://langchain-ai.github.io/langgraph
+- LangSmith：https://docs.smith.langchain.com
+- 官方源码：https://github.com/langchain-ai/langchain
+- LangChain 模板：https://github.com/langchain-ai/langchain/tree/master/templates
+- LangSmith Hub：https://smith.langchain.com/hub
+///</p>
+<p>/// warning | 版本说明
+本文基于 LangChain v0.3+ 撰写。官方 LangChain 迭代快速，deprecated API 可能进一步变化。建议以官方最新文档为准。
+///</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/your-username/langchain-from-scratch" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.select", "content.tabs.link", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
