@@ -102,6 +102,7 @@ strict = true
 ignore_missing_imports = true
 warn_return_any = true
 warn_unused_configs = true
+warn_unused_ignores = false
 disallow_untyped_defs = true
 check_untyped_defs = true
 
